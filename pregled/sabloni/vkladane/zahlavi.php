@@ -21,6 +21,9 @@ echo'
 <script src="js/vypocty.js?'.time().'"></script>
 <script src="js/sklepi.js?'.time().'"></script>
 <script src="js/premedikacijaOtroska.js?'.time().'"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="js/pdf.js?'.time().'"></script>
 <link rel="stylesheet" type="text/css" href="css/novPolnjenje.css?'.time().'">
 <link rel="stylesheet" type="text/css" href="css/premedikacijaTisk.css?'.time().'">
 <link rel="stylesheet" type="text/css" href="css/premedikacijaPrenos.css?'.time().'">
