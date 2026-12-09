@@ -1,8 +1,8 @@
 <?php
  $this->servername = $_SERVER['SERVER_NAME'];	  
-      $this->username = "anestiz";
-      $this->password = "laringoskop";
-      $this->dbname = "anestiz_navodila";
+      $this->username = "xxxxxx";
+      $this->password = "xxxxxxxx";
+      $this->dbname = "xxxxxxxx";
           if ( $_SERVER['SERVER_NAME']=="localhost") {
               $this->username = "root";
               $this->password = "";
