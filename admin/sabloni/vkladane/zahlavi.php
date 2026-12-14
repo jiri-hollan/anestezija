@@ -1,8 +1,6 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
-// v administracijo pride samo prijavljen uporabnik: namesto "Prijava" izpišemo "Odjava" in ime uporabnika
-$jePrijavljen = !empty($_SESSION['uporabnikPrihlasen']);
-$prijavaNapis = $jePrijavljen ? 'Odjava' : 'Prijava';
+// v administraciji povezave Prijava/Odjava ni (enako kot v kardiosi), izpišemo le ime uporabnika
 $unameNapis = (!empty($_SESSION['uname']))
 	? 'prijavljen je: ' . htmlspecialchars((string)$_SESSION['uname'], ENT_QUOTES, 'UTF-8')
 	: 'niste prijavljeni';
@@ -24,8 +22,8 @@ echo'
 <body>
 <div class="topnav">
   <a id="dom" class="active" href="../frontend/menuFile1.php">Domov</a>
-  <a id="prij" href="../frontend/prihlaseni.php?r=logout&stav=odhlasit">'.$prijavaNapis.'</a>
-  <a href="../frontend/prihlaseni.php?r=profil">Moj profil</a>
+  <!--<a id="prij" href="../frontend/prihlaseni.php?r=logout&stav=odhlasit">Prijava</a>-->
+  <!--<a href="../frontend/prihlaseni.php?r=profil">Moj profil</a>-->
   <span id="uname">'.$unameNapis.'</span>
 </div>';
 
