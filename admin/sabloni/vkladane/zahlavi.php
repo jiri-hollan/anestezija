@@ -1,4 +1,11 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
+// v administracijo pride samo prijavljen uporabnik: namesto "Prijava" izpišemo "Odjava" in ime uporabnika
+$jePrijavljen = !empty($_SESSION['uporabnikPrihlasen']);
+$prijavaNapis = $jePrijavljen ? 'Odjava' : 'Prijava';
+$unameNapis = (!empty($_SESSION['uname']))
+	? 'prijavljen je: ' . htmlspecialchars((string)$_SESSION['uname'], ENT_QUOTES, 'UTF-8')
+	: 'niste prijavljeni';
 echo'
 <!DOCTYPE html>
 <html lang="cs-SI">
@@ -17,9 +24,9 @@ echo'
 <body>
 <div class="topnav">
   <a id="dom" class="active" href="../frontend/menuFile1.php">Domov</a>
-  <a id="prij" href="../frontend/prihlaseni.php?r=logout&stav=odhlasit">Prijava</a>
+  <a id="prij" href="../frontend/prihlaseni.php?r=logout&stav=odhlasit">'.$prijavaNapis.'</a>
   <a href="../frontend/prihlaseni.php?r=profil">Moj profil</a>
-  <span id="uname">odjavljen</span>
+  <span id="uname">'.$unameNapis.'</span>
 </div>';
 
  function test_input($test) {
