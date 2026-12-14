@@ -27,6 +27,88 @@ Class Prihlaseni {
 }//od class prihlaseni
 
 //___________________________________- potomstvo_______________________________________________
+
+/* Pozabljeno geslo: uporabnik vpiše e-pošto, admin dobi zahtevo za novo geslo.
+   Uporabniku se vedno izpiše enako sporočilo (ne izdamo, ali je naslov registriran).
+   Omejitev: največ 5 zahtev za isti naslov (oz. 20 z istega IP) v 15 minutah. */
+Class PozabljenoGeslo extends Prihlaseni {
+	public function __construct($koren) {
+		parent::__construct($koren);
+		if ($_SERVER["REQUEST_METHOD"] != "POST") {
+			return;
+		}
+		require_once('../skupne/posta.php');
+		$email = trim((string)($_POST['email'] ?? ''));
+		if (!Posta::veljavenEmail($email)) {
+			echo '<p>Vpišite veljaven e-poštni naslov.</p>';
+			return;
+		}
+		$kljuc = 'pozabljeno:' . strtolower($email);
+		$pdo = $this->conn->conn;
+		if ($this->prevecZahtev($pdo, $kljuc)) {
+			echo '<p>Preveč zahtev. Poskusite znova čez 15 minut.</p>';
+			return;
+		}
+		$this->zabeleziZahtevo($pdo, $kljuc);
+
+		$uporabniki = $this->conn->vyber('uporabnikiTbl', array('uname', 'ime', 'priimek', 'bolnisnica'), array('email' => $email));
+		$h = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8', false); };
+		$vsebina = '<p>Zahteva za novo geslo za naslov: <b>' . $h($email) . '</b></p>';
+		if (is_array($uporabniki) && count($uporabniki) > 0) {
+			$vsebina .= '<p>Uporabniki s tem naslovom:</p><ul>';
+			foreach ($uporabniki as $u) {
+				$vsebina .= '<li>uporabniško ime <b>' . $h($u['uname']) . '</b> - ' . $h($u['ime']) . ' ' . $h($u['priimek']) . ' (' . $h($u['bolnisnica']) . ')</li>';
+			}
+			$vsebina .= '</ul><p>Novo geslo nastavite v ADMIN &gt; upravljanje z uporabniki in ga sporočite uporabniku.</p>';
+		} else {
+			$vsebina .= '<p><b>Ta naslov ni registriran v bazi.</b> Zahteve ni treba upoštevati.</p>';
+		}
+		$vsebina .= '<p>IP: ' . $h($_SERVER['REMOTE_ADDR'] ?? '') . ', čas: ' . (new DateTime('now', new DateTimeZone('Europe/Ljubljana')))->format('d.m.Y H:i') . '</p>';
+		Posta::posljiAdminu('anestiz: pozabljeno geslo', $vsebina, $email);
+
+		echo '<p>Zahteva je poslana. Če je naslov registriran, vam bo administrator poslal novo geslo.</p>';
+	}
+
+	// omejitev zahtev - tabela prijavaPoskusiTbl (enaka kot v kardiosi), ustvari se sama
+	private function pripraviTabelo($pdo) {
+		try {
+			$pdo->exec("CREATE TABLE IF NOT EXISTS prijavaPoskusiTbl (
+				id INT AUTO_INCREMENT PRIMARY KEY,
+				uname VARCHAR(255) NOT NULL,
+				ip VARCHAR(45) NOT NULL,
+				cas DATETIME NOT NULL,
+				INDEX (cas)
+			)");
+		} catch (PDOException $e) {
+			error_log('prijavaPoskusiTbl: ' . $e->getMessage());
+		}
+	}
+
+	private function prevecZahtev($pdo, $kljuc) {
+		$this->pripraviTabelo($pdo);
+		try {
+			$od = date('Y-m-d H:i:s', time() - 900);
+			$ip = $_SERVER['REMOTE_ADDR'] ?? '';
+			$dotaz = $pdo->prepare("SELECT SUM(uname = ?) AS poNaslovu, SUM(ip = ?) AS poIp FROM prijavaPoskusiTbl WHERE cas > ?");
+			$dotaz->execute(array($kljuc, $ip, $od));
+			$v = $dotaz->fetch(PDO::FETCH_ASSOC);
+			return (int)$v['poNaslovu'] >= 5 || (int)$v['poIp'] >= 20;
+		} catch (PDOException $e) {
+			error_log('prevecZahtev: ' . $e->getMessage());
+			return false;
+		}
+	}
+
+	private function zabeleziZahtevo($pdo, $kljuc) {
+		try {
+			$pdo->prepare("INSERT INTO prijavaPoskusiTbl (uname, ip, cas) VALUES (?, ?, ?)")
+				->execute(array($kljuc, $_SERVER['REMOTE_ADDR'] ?? '', date('Y-m-d H:i:s')));
+			$pdo->prepare("DELETE FROM prijavaPoskusiTbl WHERE cas < ?")->execute(array(date('Y-m-d H:i:s', time() - 86400)));
+		} catch (PDOException $e) {
+			error_log('zabeleziZahtevo: ' . $e->getMessage());
+		}
+	}
+}//od class PozabljenoGeslo
 Class odjava extends Prihlaseni {
 	public $odhlasi;	
 	public function __construct($koren) {
@@ -475,6 +557,10 @@ case "spremembaG":
     //echo "V profilu"; 
    break;    
    
+ case "pozabljeno":
+  $prihlaseni = new PozabljenoGeslo($koren);
+   break;
+
  case "spremembaZdr":
   $prihlaseni = new SpremembaZdr($koren);
     //echo "V profilu"; 
