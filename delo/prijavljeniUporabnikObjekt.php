@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../skupne/zascita.php'; // potrjen uporabnik (upstatus 1 ali več)
+zahtevajUpstatus(1);
 @session_start();
 $uname = !empty($_SESSION["uname"]) ? $_SESSION["uname"] : "";
 $nazaj="../frontend/deloMenu.php";

@@ -1,4 +1,15 @@
- <?php 
+<?php
+require_once __DIR__ . '/../skupne/zascita.php'; // potrjen uporabnik (upstatus 1 ali več)
+zahtevajUpstatus(1);
+// ta stran sme delati samo s tabelo opravljenega dela
+foreach (array($_GET, $_POST) as $vhod) {
+	if (isset($vhod["tabulka"]) && $vhod["tabulka"] !== "deloTbl") {
+		exit('Neznana tabela.');
+	}
+	if (isset($vhod["akce"]) && !in_array($vhod["akce"], array("vyber", "vloz", "edit", "uredi", "odstrani"), true)) {
+		exit('Neznana akcija.');
+	}
+}
  @session_start();
 $uname = !empty($_SESSION["uname"]) ? $_SESSION["uname"] : "";
  require_once('../skupne/sabloni/zahlavi.php');

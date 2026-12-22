@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../skupne/zascita.php'; // samo prijavljen admin (upstatus 4)
+zahtevajAdmina();
 require_once '../skupne/sabloni/zahlavi.php';
 ?>
 <!--konec zahlavi-->
@@ -27,11 +29,10 @@ case "uredi":
     $tabulka="uporabnikiTbl";
     $id=test_input($_POST["id"]);
     $uname=test_input($_POST["uname"]);
-    $geslo=test_input($_POST["geslo"]);
-	$geslo = md5($geslo);
 	$podminka = array("id"=>$id, "uname"=>$uname);
-    $data= array("geslo"=>$geslo);
-	$aktualizuj = new database($tabulka,$data,$podminka);
+	$aktualizuj = new database();
+	require_once '../skupne/gesla.php';
+    $data= array("geslo"=>gesloZaBazo($aktualizuj->conn, (string)$_POST["geslo"]));
 	$aktualizovano=$aktualizuj->aktualizuj($tabulka,$data,$podminka);
     break;
   default:

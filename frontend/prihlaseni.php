@@ -1,6 +1,7 @@
  <?php
 @session_start();
 require_once('../skupne/database.php');
+require_once('../skupne/gesla.php');
 require_once('../koren.php');
 global $r;
 require_once('sabloni/prihlasovaci-formular.php');
@@ -168,22 +169,26 @@ Class Prijava extends Prihlaseni {
 	   exit();
 	}	
 	public function prihlaseniSelhalo() {
+		if (!empty($GLOBALS['prijavaZaklenjena'])) {
+			echo 'Preveč napačnih poskusov prijave. Poskusite znova čez 15 minut. ';
+			return;
+		}
 		echo 'Napačno uporabniško ime ali geslo. ';
 	   return ;
 	}	
 	public function overUdaje() {
 		if (!empty($_POST['uname']) && !empty($_POST['geslo'])){
-			$geslo = md5($_POST['geslo']);
-			$uporabnikiTbl = $this->conn->vyber('uporabnikiTbl', array('upstatus', 'pristop', 'gdpr', 'uname'), array('uname'=>$_POST['uname'], 'geslo'=>$geslo));
+			// varna prijava (password_verify); stara md5 gesla se ob prijavi samodejno preshranijo
+			$uporabnik = prijaviUporabnika($this->conn, (string)$_POST['uname'], (string)$_POST['geslo']);
 
-		if (count($uporabnikiTbl) == 1)	{
-			$upstatus=$uporabnikiTbl[0]['upstatus'];			
+		if ($uporabnik !== null)	{
+			$upstatus=$uporabnik['upstatus'];			
 			//echo $upstatus;
-			$pristop=$uporabnikiTbl[0]['pristop'];			
+			$pristop=$uporabnik['pristop'];			
 			//echo $pristop;
-			$upGdpr=$uporabnikiTbl[0]['gdpr'];			
+			$upGdpr=$uporabnik['gdpr'];			
 			echo $upGdpr;			
-			$uname=$uporabnikiTbl[0]['uname'];
+			$uname=$uporabnik['uname'];
 			echo $uname;
 		// echo $upstatus;
 			$this->prihlaseniUspesne($upstatus, $pristop, $upGdpr, $uname);
@@ -258,8 +263,7 @@ if ($_POST["geslo"]!=$_POST["psw-repeat"]) {
     echo "napačen vnos gesla";
 	$registracija=false;	
   } else {
-    $geslo = $this->test_input($_POST["geslo"]);
-	$data['geslo'] = md5($geslo);
+	$data['geslo'] = gesloZaBazo($this->conn->conn, (string)$_POST["geslo"]); // varno shranjevanje (prej md5)
   }
   if (!empty($_POST["stevilkaZdravnika"])) {
     $data['stevilkaZdravnika'] = $this->test_input($_POST["stevilkaZdravnika"]);
@@ -375,15 +379,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 	//var_dump($_POST["id"]);
 	if (isset($_SESSION["uname"]) && !empty($_POST["sGeslo"])) {
 	$podminka['uname'] = $_SESSION["uname"];
-	$sGeslo = md5($_POST["sGeslo"]);
-	$podminka['geslo'] = $sGeslo;
-	
-	if ($_POST["geslo"]!=$_POST["psw-repeat"]) {
+	// staro geslo preverimo s password_verify (deluje tudi za stara md5 gesla)
+	$obstojeci = $this->conn->vyber($tabulka, array('geslo'), array('uname'=>$_SESSION["uname"]));
+	if (!is_array($obstojeci) || count($obstojeci) != 1 || !preveriGeslo((string)$_POST["sGeslo"], $obstojeci[0]['geslo'])) {
+    echo "staro geslo ni pravilno";
+  } else if ($_POST["geslo"]!=$_POST["psw-repeat"]) {
     echo "napačen vnos gesla";
 	//$registracija=false;	
   } else {
     $geslo = $_POST["geslo"];
-	$data['geslo'] = md5($geslo);
+	$data['geslo'] = gesloZaBazo($this->conn->conn, (string)$geslo);
 	//var_dump($data);
 	new Database;
 $uporabnikiTbl = $this->conn->aktualizuj($tabulka,$data,$podminka);
@@ -426,15 +431,23 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 	//var_dump($_POST["id"]);
 	if (isset($_SESSION["uname"]) && !empty($_POST["sUname"])) {
 	$podminka['uname'] = $_SESSION["uname"];
-	$sUname = $_POST["sUname"];
-	$podminka['uname'] = $sUname;
+	// vsak lahko spremeni samo svoje uporabniško ime
+	$sUname = trim((string)$_POST["sUname"]);
+	$novoIme = trim((string)($_POST["uname"] ?? ''));
+	$jaz = $this->conn->vyber($tabulka, array('id'), array('uname'=>$_SESSION["uname"]));
+	$zasedeno = $this->conn->vyber($tabulka, array('id'), array('uname'=>$novoIme));
 	
-	
-	if ($_POST["uname"]!=$_POST["unm-repeat"]) {
+	if (mb_strtolower($sUname, 'UTF-8') !== mb_strtolower((string)$_SESSION["uname"], 'UTF-8') || !is_array($jaz) || count($jaz) != 1) {
+    echo "staro uporabniško ime ni pravilno";
+  } else if ($novoIme !== trim((string)($_POST["unm-repeat"] ?? ''))) {
     echo "napačen vnos uname";
+  } else if ($novoIme === '' || mb_strlen($novoIme, 'UTF-8') > 255 || preg_match('/[<>"\'&\\\\]/', $novoIme)) {
+    echo "Uporabniško ime ne sme biti prazno ali vsebovati znakov &lt; &gt; &quot; ' &amp; \\";
+  } else if (!is_array($zasedeno) || (count($zasedeno) > 0 && $zasedeno[0]['id'] != $jaz[0]['id'])) {
+    echo "To uporabniško ime je že zasedeno.";
 	//$registracija=false;	
   } else {
-    $uname = $_POST["uname"];
+    $uname = $novoIme;
 	$data['uname'] = $uname;
 	//var_dump($data);
 	new Database;
@@ -442,7 +455,8 @@ $uporabnikiTbl = $this->conn->aktualizuj($tabulka,$data,$podminka);
 //aktualizuj($tabulka,$data,$podminka);
 //echo 'Število aktualiziranih zapisov: ' . $uporabnikiTbl
      if ($uporabnikiTbl == 1) {
-		echo 'Vaše novo uporabniško ime je:<bh>'.strtoupper($uname).'</b>'; 
+		$_SESSION["uname"] = $uname; // da prijava in profil delujeta z novim imenom
+		echo 'Vaše novo uporabniško ime je: <b>'.htmlspecialchars($uname, ENT_QUOTES, 'UTF-8').'</b>'; 
 	 }//od if $uporabnikiTbl
   }//od else
 	}//od if isset session

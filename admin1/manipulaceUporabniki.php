@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../skupne/zascita.php'; // samo prijavljen admin (upstatus 4)
+zahtevajAdmina();
 require_once '../skupne/sabloni/zahlavi.php';
 $nazaj="../admin1/vertikalMenu.php";
 ?>
@@ -49,6 +51,17 @@ case "uredi":
 	$pristop = test_input($_POST["pristop"]);
 	$gdpr = test_input($_POST["gdpr"]);
 	$stevilkaZdravnika = test_input($_POST["stevilkaZdravnika"]);	
+	// upstatus, pristop in gdpr: shranijo se samo dovoljene vrednosti
+	$napaka = "";
+	foreach (array("upstatus"=>$upstatus, "pristop"=>$pristop, "gdpr"=>$gdpr) as $polje => $vrednost) {
+		if (!jeDovoljenaVrednost($polje, $vrednost)) {
+			$napaka .= "<br><b>Ni shranjeno:</b> $polje je lahko samo: " . implode('; ', dovoljeneVrednosti($polje)) . ".";
+		}
+	}
+	if ($napaka != "") {
+		echo $napaka;
+		break;
+	}
 	$podminka = array("id"=>$id);
     $data= array("bolnisnica"=>$bolnisnica, "ime"=>$ime, "priimek"=>$priimek, "stevilkaZdravnika"=>$stevilkaZdravnika , "pristop"=>$pristop, "gdpr"=>$gdpr, "upstatus"=>$upstatus);	
 	$aktualizuj = new database($tabulka,$data,$podminka);
@@ -83,6 +96,23 @@ case "odstrani":
     echo "ni izvelo get case"; 
   }//od switch	  
 }//od if
+
+// edine dovoljene vrednosti polj upstatus, pristop in gdpr
+function dovoljeneVrednosti($polje){
+	switch ($polje) {
+	case "upstatus":
+		return array('0'=>'0 izključen', '1'=>'1 pridruženi', '2'=>'2 član', '3'=>'3 vodstvo', '4'=>'4 admin');
+	case "pristop":
+		return array('0'=>'0 ni na seznamu pregledovalcev', '1'=>'1 na seznamu', '2'=>'2 vlaganje v bazo', '3'=>'3 pogled v bazo', '4'=>'4 razširjeni pogled v bazo');
+	case "gdpr":
+		return array('0'=>'0 prevzame nastavitev programa', '1'=>'1 baza vedno dostopna', '2'=>'2 baza nedostopna');
+	}
+	return array();
+}//od dovoljeneVrednosti
+
+function jeDovoljenaVrednost($polje, $vrednost){
+	return array_key_exists((string)$vrednost, dovoljeneVrednosti($polje));
+}//od jeDovoljenaVrednost
 
 function vyberFunction($podminka){
    $tabulka="uporabnikiTbl";
@@ -162,19 +192,29 @@ function editFunction($podminka){
    echo "<form  method='post'>";
    for ($i = 0; $i < $dolzina; $i++) {
      foreach ($vybrano[$i] as $key => $value) {
-      if($key=="id"||$key=="bolnisnica"||$key=="ime"||$key=="priimek"){
-		  if($value==NULL){
-			  $value=" ";
-			  //var_dump($value);
-			  	   echo " $key: <input name=$key  style='background-color:ivory;'\n></input>";	
-			  }else{
-					   echo " $key: <input name=$key value=$value  style='background-color:ivory;'\n></input>";	  
-			  }
-
-}	 
-     if($key=="upstatus"||$key=="pristop"||$key=="gdpr"||$key=="stevilkaZdravnika"){	
-	  echo "<br>$key: <input name=$key value=$value \n></input>";
-}	
+	  // vrednost je v narekovajih, da se besedilo s presledkom (npr. ime bolnišnice) ne odreže
+	  $prikaz = htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8', false);
+      if($key=="id"){
+		  echo " $key: <input name='$key' value='$prikaz' readonly>";
+	  }
+      if($key=="bolnisnica"||$key=="ime"||$key=="priimek"){
+		  echo " $key: <input name='$key' value='$prikaz' style='background-color:ivory;'>";
+	  }
+      if($key=="stevilkaZdravnika"){
+		  echo "<br>$key: <input name='$key' value='$prikaz'>";
+	  }
+	  // upstatus, pristop in gdpr se izberejo s seznama; če je v bazi nedovoljena vrednost, je treba izbrati novo
+      if($key=="upstatus"||$key=="pristop"||$key=="gdpr"){
+		  echo "<br>$key: <select name='$key' required>";
+		  if (!jeDovoljenaVrednost($key, $value)) {
+			  echo "<option value='' selected>izberi (zdaj: $prikaz)</option>";
+		  }
+		  foreach (dovoljeneVrednosti($key) as $dovoljena => $opis) {
+			  $izbran = ((string)$dovoljena === (string)$value) ? ' selected' : '';
+			  echo "<option value='$dovoljena'$izbran>$opis</option>";
+		  }
+		  echo "</select>";
+	  }
 }//od foreach
    echo "<input type='hidden' name='akce' value='uredi'></input><br><br><button type='submit'>submit</button><button type='reset'>reset</button> ";
    echo "</form>";

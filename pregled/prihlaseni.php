@@ -1,6 +1,7 @@
  <?php
 @session_start();
 require_once('../skupne/database.php');
+require_once('../skupne/gesla.php');
 require_once('../koren.php');
 //require_once('zdravnik.php');
   	  echo '<script>console.log("prihlaseni 6");</script>';
@@ -65,7 +66,7 @@ Class Prijava extends Prihlaseni {
 		//echo 'Napačno uporabniško ime ali geslo. ';
 		echo '
 		<script>
-		alert("Napačno uporabniško ime ali geslo.");
+		alert(' . json_encode(!empty($GLOBALS['prijavaZaklenjena']) ? 'Preveč napačnih poskusov prijave. Poskusite znova čez 15 minut.' : 'Napačno uporabniško ime ali geslo.') . ');
 		window.history.back();
 		</script> ';
 		
@@ -73,17 +74,17 @@ Class Prijava extends Prihlaseni {
 	}	
 	public function overUdaje() {
 		if (!empty($_POST['uname']) && !empty($_POST['geslo'])){
-			$geslo = md5($_POST['geslo']);
-			$uporabnikiTbl = $this->conn->vyber('uporabnikiTbl', array('upstatus', 'pristop', 'gdpr', 'uname'), array('uname'=>$_POST['uname'], 'geslo'=>$geslo));
+			// varna prijava (password_verify); stara md5 gesla se ob prijavi samodejno preshranijo
+			$uporabnik = prijaviUporabnika($this->conn, (string)$_POST['uname'], (string)$_POST['geslo']);
 
-		if (count($uporabnikiTbl) == 1)	{
-			$upstatus=$uporabnikiTbl[0]['upstatus'];			
+		if ($uporabnik !== null)	{
+			$upstatus=$uporabnik['upstatus'];			
 			//echo $upstatus;
-			$pristop=$uporabnikiTbl[0]['pristop'];			
+			$pristop=$uporabnik['pristop'];			
 			//echo $pristop;
-			$upGdpr=$uporabnikiTbl[0]['gdpr'];			
+			$upGdpr=$uporabnik['gdpr'];			
 			echo $upGdpr;			
-			$uname=$uporabnikiTbl[0]['uname'];
+			$uname=$uporabnik['uname'];
 			echo $uname;
 		// echo $upstatus;
 			$this->prihlaseniUspesne($upstatus, $pristop, $upGdpr, $uname);

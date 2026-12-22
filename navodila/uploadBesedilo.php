@@ -1,6 +1,16 @@
 <?php
+require_once __DIR__ . '/../skupne/zascita.php'; // samo vodstvo in admin (upstatus 3 ali 4)
+zahtevajUpstatus(3);
 //----naloži datoteko besedila pod originalnim imenom----
-$nameTable = $_POST["nameTable"];
+// dovoljena je samo mapa besedila/ ter PDF in slike; imena s skritim izvedljivim delom (npr. x.php.pdf) se zavrnejo
+$ime = basename((string)($_FILES["fileToUpload"]["name"] ?? ''));
+if (($_POST["direktorij"] ?? '') !== 'besedila/'
+	|| empty($_FILES["fileToUpload"]["tmp_name"])
+	|| !preg_match('/^[^.].*\.(pdf|jpe?g|png|gif)$/iu', $ime)
+	|| preg_match('/\.(ph(p\d*|tml|ar|t|ps)|cgi|pl|py|sh|s?html?|asp|jsp)\./i', $ime)) {
+	exit('<h1>Datoteka ni bila naložena: dovoljene so samo datoteke PDF, JPG, PNG in GIF.</h1>');
+}
+$nameTable = "besedilaNovaTbl";
 $nalozi['naslov'] = $_POST["naslov"];
 $nalozi['direktorij'] = $_POST["direktorij"];
 $nalozi['fajl'] = basename($_FILES["fileToUpload"]["name"]);
