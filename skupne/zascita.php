@@ -4,6 +4,7 @@
        require_once __DIR__ . '/../skupne/zascita.php';
        zahtevajAdmina();      // samo admin (upstatus 4)
        zahtevajUpstatus(3);   // vodstvo in admin (upstatus 3 ali več)
+       if (!imaPristop(3)) { ... }   // zapisi bolnikov: 2 = vlaganje, 3 = iskanje in pregled
 */
 if (session_status() === PHP_SESSION_NONE) {
 	session_start();
@@ -44,4 +45,20 @@ function zahtevajUpstatus($najnizji) {
 
 function zahtevajAdmina() {
 	zahtevajUpstatus(4);
+}
+
+// ali ima prijavljeni uporabnik vsaj podani pristop (za shranjevanje in pregledovanje zapisov bolnikov)
+function imaPristop($najnizjiPristop) {
+	$casovniLimit = 1800; // 30 minut (enako kot v kardiosi), ker izpolnjevanje pregleda traja dlje
+	if (empty($_SESSION['uporabnikPrihlasen'])) {
+		return false;
+	}
+	if (time() - ($_SESSION['casova_znamka'] ?? 0) > $casovniLimit) {
+		return false;
+	}
+	if ((int)($_SESSION['pristop'] ?? 0) < $najnizjiPristop) {
+		return false;
+	}
+	$_SESSION['casova_znamka'] = time();
+	return true;
 }
