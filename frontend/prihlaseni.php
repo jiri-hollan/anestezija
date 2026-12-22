@@ -431,15 +431,23 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 	//var_dump($_POST["id"]);
 	if (isset($_SESSION["uname"]) && !empty($_POST["sUname"])) {
 	$podminka['uname'] = $_SESSION["uname"];
-	$sUname = $_POST["sUname"];
-	$podminka['uname'] = $sUname;
+	// vsak lahko spremeni samo svoje uporabniško ime
+	$sUname = trim((string)$_POST["sUname"]);
+	$novoIme = trim((string)($_POST["uname"] ?? ''));
+	$jaz = $this->conn->vyber($tabulka, array('id'), array('uname'=>$_SESSION["uname"]));
+	$zasedeno = $this->conn->vyber($tabulka, array('id'), array('uname'=>$novoIme));
 	
-	
-	if ($_POST["uname"]!=$_POST["unm-repeat"]) {
+	if (mb_strtolower($sUname, 'UTF-8') !== mb_strtolower((string)$_SESSION["uname"], 'UTF-8') || !is_array($jaz) || count($jaz) != 1) {
+    echo "staro uporabniško ime ni pravilno";
+  } else if ($novoIme !== trim((string)($_POST["unm-repeat"] ?? ''))) {
     echo "napačen vnos uname";
+  } else if ($novoIme === '' || mb_strlen($novoIme, 'UTF-8') > 255 || preg_match('/[<>"\'&\\\\]/', $novoIme)) {
+    echo "Uporabniško ime ne sme biti prazno ali vsebovati znakov &lt; &gt; &quot; ' &amp; \\";
+  } else if (!is_array($zasedeno) || (count($zasedeno) > 0 && $zasedeno[0]['id'] != $jaz[0]['id'])) {
+    echo "To uporabniško ime je že zasedeno.";
 	//$registracija=false;	
   } else {
-    $uname = $_POST["uname"];
+    $uname = $novoIme;
 	$data['uname'] = $uname;
 	//var_dump($data);
 	new Database;
@@ -447,7 +455,8 @@ $uporabnikiTbl = $this->conn->aktualizuj($tabulka,$data,$podminka);
 //aktualizuj($tabulka,$data,$podminka);
 //echo 'Število aktualiziranih zapisov: ' . $uporabnikiTbl
      if ($uporabnikiTbl == 1) {
-		echo 'Vaše novo uporabniško ime je:<bh>'.strtoupper($uname).'</b>'; 
+		$_SESSION["uname"] = $uname; // da prijava in profil delujeta z novim imenom
+		echo 'Vaše novo uporabniško ime je: <b>'.htmlspecialchars($uname, ENT_QUOTES, 'UTF-8').'</b>'; 
 	 }//od if $uporabnikiTbl
   }//od else
 	}//od if isset session
