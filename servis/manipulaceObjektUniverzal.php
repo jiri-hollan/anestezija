@@ -1,4 +1,15 @@
- <?php 
+<?php
+require_once __DIR__ . '/../skupne/zascita.php'; // samo vodstvo in admin (upstatus 3 ali 4)
+zahtevajUpstatus(3);
+// ta stran sme delati samo s temi tabelami in akcijami
+foreach (array($_GET, $_POST) as $vhod) {
+	if (isset($vhod["tabulka"]) && !in_array($vhod["tabulka"], array("pregledovalciTbl", "sklepiTbl", "limitiTbl", "opravilaTbl"), true)) {
+		exit('Neznana tabela.');
+	}
+	if (isset($vhod["akce"]) && !in_array($vhod["akce"], array("vyber", "vloz", "edit", "uredi", "odstrani"), true)) {
+		exit('Neznana akcija.');
+	}
+}
   require_once('../skupne/seznamBolnisnic.php');
  require_once('sabloni/vkladane/zahlavi.php');
 /* V tom failu so funkcije za spreminjanje tabele databaze*/

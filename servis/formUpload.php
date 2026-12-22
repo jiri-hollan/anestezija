@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../skupne/zascita.php'; // samo vodstvo in admin (upstatus 3 ali 4)
+zahtevajUpstatus(3);
 echo'
 <!DOCTYPE html>
 <html lang="sl-SI">

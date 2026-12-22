@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../skupne/zascita.php'; // član, vodstvo in admin (upstatus 2 ali več)
+zahtevajUpstatus(2);
 require_once 'administrace.php';
 require_once 'databaseS.php';
 $nazaj="statistikaMenu.php";

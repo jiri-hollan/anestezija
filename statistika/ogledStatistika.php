@@ -1,4 +1,12 @@
-<?php 
+<?php
+require_once __DIR__ . '/../skupne/zascita.php'; // član, vodstvo in admin (upstatus 2 ali več)
+zahtevajUpstatus(2);
+// prek parametra je dovoljen samo ogled tabele opravljenega dela (ne urejanje ali brisanje)
+foreach (array($_GET, $_POST) as $vhod) {
+	if (isset($vhod["dolociClasso"]) && ($vhod["dolociClasso"] !== "vyber" || ($vhod["tabulka"] ?? "") !== "deloTbl")) {
+		exit('Neznana akcija.');
+	}
+}
  require_once ('databaseS.php');
  require_once ('identifikace.php');
  require_once ('ogledi.php');

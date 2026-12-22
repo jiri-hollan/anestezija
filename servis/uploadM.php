@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/../skupne/zascita.php'; // samo vodstvo in admin (upstatus 3 ali 4)
+zahtevajUpstatus(3);
+?>
 <!DOCTYPE html>
 <html lang="sl-SI">
 <head>
@@ -8,6 +12,14 @@
 <body>
 
 <?php
+// dovoljena je samo mapa za dežurstva in imena mesecev, da ni mogoče naložiti česa drugega ali drugam
+$meseci = array('januar', 'februar', 'marec', 'april', 'maj', 'junij', 'julij', 'avgust', 'september', 'oktober', 'november', 'december');
+$dovoljeneDatoteke = array_map(function ($m) { return $m . '.pdf'; }, $meseci);
+if (($_POST["direktorij"] ?? '') !== '../oddelek/dezurstva/mesPdf/'
+	|| !in_array($_POST["meseci"] ?? '', $dovoljeneDatoteke, true)
+	|| empty($_FILES["fileToUpload"]["tmp_name"])) {
+	exit('<h1>Datoteka ni bila naložena: izberite mesec in PDF datoteko.</h1></body></html>');
+}
 //---------spremeni ime datoteke na ime izbranega meseca-------
 echo "<h2>Tarčna datoteka: " . $_POST["meseci"]. "</h2><br>";
 //$target_dir = "../../oddelek/dezurstva/mesPdf/";
