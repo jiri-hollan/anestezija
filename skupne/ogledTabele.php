@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/zascita.php'; // samo prijavljen admin (upstatus 4)
+zahtevajAdmina();
 require_once 'sabloni/zahlavi.php';  
 	  if (isset($_POST['imeTable'])){		  
 	   $imeTable = test_input($_POST['imeTable']);		  

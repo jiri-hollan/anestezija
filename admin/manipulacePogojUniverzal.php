@@ -1,4 +1,6 @@
-<?php 
+<?php
+require_once __DIR__ . '/../skupne/zascita.php'; // samo prijavljen admin (upstatus 4)
+zahtevajAdmina();
  /* V tom failu so funkcije za spreminjanje tabele databaze*/
  require_once('../skupne/seznamBolnisnic.php');
  require_once('sabloni/vkladane/zahlavi.php');

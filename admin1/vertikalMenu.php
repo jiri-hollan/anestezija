@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../skupne/zascita.php'; // samo prijavljen admin (upstatus 4)
+zahtevajAdmina();
 require_once('../admin/sabloni/vkladane/zahlavi.php');
 echo 'napredna manipulacija z bazo';
 require_once('../admin/administrace.php');
