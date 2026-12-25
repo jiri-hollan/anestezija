@@ -1,0 +1,4 @@
+---
+deployment:
+  tasks:
+    - /usr/bin/rsync -a --exclude=.git --exclude=.cpanel.yml --exclude=streznik.php ./ /home/anestiz/public_html/

@@ -1,36 +1,55 @@
+<?php
+echo'
 <!DOCTYPE html>
 <html>
 <head>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="js/razpisMeseci.js"></script>
-<link rel="stylesheet" href="../css/razpisMeseci.css">
+<script src="js/razpisMeseci.js?'.time().'"></script> 
+<link rel="stylesheet" href="../css/razpisMeseci.css?'.time().'">
+<title>Dežurstva</title>
+    <link rel="shortcut icon" href="../favicon.ico?'.time().'">
 </head>
 <body>
-<?php
-echo
-'<a id="buttonDomov" href="../menuFile.html" >Domov</a>
-<ul id= "meseci">
-<li onclick="myFunction('januar')">Januar</li>
-<li  onclick="myFunction('februar')">Februar
-<li onclick="myFunction('marec')">Marec
-<li  onclick="myFunction('april')">April
-<li onclick="myFunction('maj')">Maj
-<li  onclick="myFunction('junij')">Junij
-<li onclick="myFunction('julij')">Julij
-<li  onclick="myFunction('avgust')">Avgust
-<li onclick="myFunction('september')">September
-<li  onclick="myFunction('oktober')">Oktober
-<li onclick="myFunction('november')">November
-<li  onclick="myFunction('december')">December
-<!--xxxx-->
-</ul>'
+';
+require_once('../skupne/home.php');
+echo '<a id="buttonDomov" href="' . $home . '" >Domov</a>';
 
+echo'<ul id= "meseci">';
 
-<p id=demo class=mesecni><img src="slike/vOp.jpg" alt="Standardna oprema" width="460" height="600"></p>
-?>
+if (isset($_GET['pogled'])) {
+$pogled= $_GET['pogled'];	
+$mesec = array("januar"=>"Januar", "februar"=>"Februar", "marec"=>"Marec", "april"=>"April", "maj"=>"Maj", "junij"=>"Junij", "julij"=>"Julij", "avgust"=>"Avgust", "september"=>"September", "oktober"=>"Oktober", "november"=>"November", "december"=>"December");
+function writeMesece() {
+global $mesec;
+global $pogled;
+foreach($mesec as $x => $val) {
+  echo '<li onclick="myFunction(' . "'" . $x . "'" . ',' . "'" . $pogled . "'" . ')">' . $val;   //$x = $val<br>";
+  }
+}
+switch ($pogled) {
+  case "raz":
+    $slika ="slike/vOp.jpg" ;
+	writeMesece();
+    break;
+  case "dez":
+   $slika="slike/zahod.jpg";
+   writeMesece();
+    break; 
+  default:
+    echo "nekje je prišlo do napake!";
+}
+}else {
+ //---------------če ni definiran $pogled, vrne se v osnovni menu--------
+ // header('Location: ../menuFile.php');
+  header('Location: ../admin/menuFile1.php');
+}
+echo'
+</ul>
+<p id=slika class=mesecni><img src="'.$slika.'" alt="Standardna oprema" width="460" height="600"></p>
 </body>
 </html>
-
+';
+?>
 
