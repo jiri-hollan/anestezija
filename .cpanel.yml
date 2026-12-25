@@ -1,4 +1,4 @@
 ---
 deployment:
   tasks:
-    - /usr/bin/rsync -rlt --omit-dir-times --exclude=.git --exclude=.cpanel.yml --exclude=streznik.php --exclude=/oddelek/dezurstva/mesPdf/ ./ /home/anestiz/public_html/
+    - /usr/bin/rsync -rlt --omit-dir-times --exclude=.git --exclude=.cpanel.yml --exclude=streznik.php --exclude=/oddelek/dezurstva/mesPdf/ --exclude=/navodila/besedila/ ./ /home/anestiz/public_html/
