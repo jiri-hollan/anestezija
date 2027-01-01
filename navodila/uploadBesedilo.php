@@ -10,7 +10,22 @@ if (($_POST["direktorij"] ?? '') !== 'besedila/'
 	|| preg_match('/\.(ph(p\d*|tml|ar|t|ps)|cgi|pl|py|sh|s?html?|asp|jsp)\./i', $ime)) {
 	exit('<h1>Datoteka ni bila naložena: dovoljene so samo datoteke PDF, JPG, PNG in GIF.</h1>');
 }
+// tema, pod katero se besedilo prikaže v Navodilih
+$tematika = trim((string)($_POST['tematika'] ?? ''));
+if (!preg_match('/^[\p{L}\p{N} .,\-]{1,30}$/u', $tematika)) {
+	exit('<h1>Datoteka ni bila naložena: vpišite temo (največ 30 znakov: črke, številke, presledek, pika, vejica, vezaj).</h1>');
+}
 $nameTable = "besedilaNovaTbl";
+// če tema že obstaja, uporabi obstoječi zapis (da "covid" in "COVID" nista dve temi)
+require_once '../skupne/database.php';
+$bazaTem = new Database();
+foreach ((array)$bazaTem->vyber($nameTable, array('tematika'), array('')) as $vrstica) {
+	if (mb_strtolower(trim((string)$vrstica['tematika']), 'UTF-8') === mb_strtolower($tematika, 'UTF-8')) {
+		$tematika = $vrstica['tematika'];
+		break;
+	}
+}
+$nalozi['tematika'] = $tematika;
 $nalozi['naslov'] = $_POST["naslov"];
 $nalozi['direktorij'] = $_POST["direktorij"];
 $nalozi['fajl'] = basename($_FILES["fileToUpload"]["name"]);
