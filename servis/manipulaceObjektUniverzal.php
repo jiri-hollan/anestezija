@@ -245,7 +245,7 @@ class TableRows extends RecursiveIteratorIterator {
     }
     function endChildren():void {
         echo "<td class='urediCls' onclick=" . '"izborFunction('. "'edit','". "$this->tabulka"."'".')"'.'"' . ">edit</td>
-		<td class='odstraniCls' onclick=" . '"izborFunction('. "'edit','". "$this->tabulka"."'".')"'.'"' . ">odstrani</td>
+		<td class='odstraniCls' onclick=" . '"izborFunction('. "'odstrani','". "$this->tabulka"."'".')"'.'"' . ">odstrani</td>
 		
 		</tr>" . "\n";
     }

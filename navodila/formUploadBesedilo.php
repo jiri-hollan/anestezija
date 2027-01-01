@@ -14,6 +14,21 @@ echo '<a id="buttonDomov" href="' . $home . '" >Domov</a>';
 	?>
   <label for="besediloNaslov">Naslov besedila: </label><br>
   <input type="text" name="naslov" id="besediloNaslov" value="" placeholder="smiselni naslov"  required><br>
+  <label for="tematika">Tema (izberi obstoječo ali vpiši novo): </label><br>
+  <input type="text" name="tematika" id="tematika" list="teme" value="" placeholder="tema" maxlength="30" pattern="[\p{L}\p{N} .,\-]+" title="Dovoljene so črke, številke, presledek, pika, vejica in vezaj" autocomplete="off" required><br>
+  <datalist id="teme">
+	<?php
+	// teme, ki so že v Navodilih
+	require_once '../skupne/database.php';
+	$baza = new Database();
+	$teme = array_unique(array_column((array)$baza->vyber('besedilaNovaTbl', array('tematika'), array('')), 'tematika'));
+	foreach ($teme as $tema) {
+		if (trim((string)$tema) !== '') {
+			echo '<option value="' . htmlspecialchars((string)$tema, ENT_QUOTES, 'UTF-8', false) . '">';
+		}
+	}
+	?>
+  </datalist>
   <br>Izberi pdf ali slikovno datoteko za naložiti:<br>
   <input type="hidden" name="nameTable" id="nameTable" value="besedilaNovaTbl">
   <input type="file" name="fileToUpload" id="fileToUpload" required><br>

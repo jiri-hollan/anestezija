@@ -112,9 +112,10 @@ array('naslov' => 'Vodstvo', 'teme' => array(
 	array('od' => 3, 'baza' => true, 'naslov' => 'Novo besedilo v Navodilih', 'html' => '
 <ol>
 <li>Odprite <b>Servis</b> &gt; <b>naloži besedilo</b>.</li>
-<li>Vpišite naslov in izberite datoteko PDF, JPG, GIF ali PNG, veliko največ 2 MB.</li>
-<li>Kliknite <b>Naloži besedilo</b>.</li>
-<li>Odprite <b>Navodila</b> in preverite prikaz. Teme pri nalaganju ni mogoče izbrati. Če besedila ni pod pravo temo, se obrnite na admina.</li>
+<li>Vpišite naslov.</li>
+<li>Izberite temo s seznama ali vpišite novo. Nova tema se v Navodilih doda sama.</li>
+<li>Izberite datoteko PDF, JPG, GIF ali PNG, veliko največ 2 MB.</li>
+<li>Kliknite <b>Naloži besedilo</b>, nato odprite <b>Navodila</b> in preverite prikaz pod izbrano temo.</li>
 </ol>
 <p>Možnost <b>Zamenjaj</b> prepiše datoteko z istim imenom, vendar v Navodila doda še en vnos.</p>'),
 	array('od' => 3, 'baza' => true, 'naslov' => 'Pregledovalci, sklepi in mejne vrednosti', 'html' => '
@@ -129,7 +130,7 @@ array('naslov' => 'Vodstvo', 'teme' => array(
 <li>Pri zapisu kliknite <b>edit</b>, popravite podatke in kliknite <b>potrdi</b>.</li>
 <li>Nov zapis dodate z <b>vlož</b>. Izpolniti morate vsa polja.</li>
 </ol>
-<p><b>Klik na »odstrani« zapis izbriše takoj, brez vprašanja.</b> V programu ga ni mogoče obnoviti.</p>
+<p>Za izbris kliknite <b>odstrani</b> in potrdite. Izbrisanega zapisa v programu ni mogoče obnoviti.</p>
 <p>Spremembe veljajo za vse uporabnike, zato mejne vrednosti pred shranjevanjem strokovno preverite.</p>'),
 	array('od' => 3, 'baza' => true, 'naslov' => 'Opravljeno delo zdravnikov', 'html' => '
 <ol>
