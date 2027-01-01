@@ -28,6 +28,7 @@ $GLOBALS['testJSON'] = $iskaniPregled;
   console.log('test1');
 //alert(stringJson);
   sessionStorage.setItem("testJSON", stringJson); 
+  sessionStorage.removeItem("bolnikId"); // najdeni pregled se shrani kot nov zapis, prej shranjeni se ne prepiše
 //alert(sessionStorage.getItem("testJSON"));  
   window.location.href = "bolnik.php";   
   </script>

@@ -196,7 +196,7 @@ array('naslov' => 'Za vse uporabnike', 'teme' => array(
 <ol>
 <li>Kliknite <b>Pregled</b> in nato <b>Pregled bolnika</b>.</li>
 <li>Izberite bolnišnico in zdravnika ter kliknite <b>Naprej</b>.</li>
-<li><b>Pred vsakim novim bolnikom kliknite »Nov bolnik«.</b> Sicer lahko ob shranjevanju prepišete zapis prejšnjega bolnika.</li>
+<li><b>Pred vsakim novim bolnikom kliknite »Nov bolnik«</b>, da v obrazcu ne ostanejo podatki prejšnjega.</li>
 <li>Vpišite ime, priimek, datum rojstva in matično številko ter kliknite <b>Naprej</b>.</li>
 <li>Izpolnite obvezna polja: oddelek, operativna diagnoza, načrtovana operacija, teža, višina, opiati, izvidi in opombe ter sklep.</li>
 <li>Višino vpišite v metrih, na primer 1,75. BMI in starost se izračunata sama.</li>
@@ -214,11 +214,11 @@ array('naslov' => 'Za vse uporabnike', 'teme' => array(
 <p>Gumb <b>pomoč</b> v obrazcu pregleda pokaže pot do bolnišnične mape za shranjevanje PDF.</p>'),
 	array('od' => -1, 'pristop' => 3, 'baza' => true, 'naslov' => 'Pregled bolnika: iskanje v bazi', 'html' => '
 <ol>
-<li>V pregledu bolnika najprej kliknite <b>Nov bolnik</b> in nato <b>najdi</b>.</li>
+<li>V pregledu bolnika kliknite <b>najdi</b>.</li>
 ' . $pIskanjePriimek . '
 <li>V seznamu kliknite želeni pregled. Podatki se prenesejo v obrazec.</li>
 </ol>
-<p>Če najdeni pregled spremenite in shranite, nastane nov zapis. Prvotni ostane nespremenjen. To velja le, če ste pred iskanjem kliknili <b>Nov bolnik</b>.</p>'),
+<p>Če najdeni pregled spremenite in shranite, nastane nov zapis. Prvotni ostane nespremenjen.</p>'),
 	array('od' => -1, 'naslov' => 'Navodila in InterEvropa', 'html' => '
 <p>V razdelku <b>Navodila</b> izberite temo in nato besedilo. V razdelku <b>InterEvropa</b> izberite leto. Odpre se preglednica Google z razporedom in dopusti.</p>
 <p>Na začetno stran se vrnete s klikom na <b>Domov</b>.</p>'),
@@ -226,10 +226,10 @@ array('naslov' => 'Za vse uporabnike', 'teme' => array(
 <p><b>Pripomoček je namenjen zdravstvenemu osebju. Izračunani odmerek pred uporabo vedno preverite.</b></p>
 <ol>
 <li>Odprite <b>Navodila</b> &gt; <b>premedikacija</b> &gt; <b>otroška premedikacija</b>.</li>
-<li>Najprej vpišite otrokovo težo v kilogramih. Polje ima vnaprej vpisano vrednost 2 kg, zato jo vedno zamenjajte. Decimalke pišite s piko, na primer 12.5.</li>
+<li>Najprej vpišite otrokovo težo v kilogramih. Polje ima vnaprej vpisano vrednost 2 kg, zato jo vedno zamenjajte. Decimalke lahko pišete z vejico ali piko, na primer 12,5.</li>
 <li>Izberite midazolam, dexmedetomidin ali ketamin. Izpišejo se odmerek, količina v ml in navodila.</li>
 <li>Drsnik <b>Sprememba doze</b> pustite na 1 za običajni odmerek. Vrednost 0,5 odmerek prepolovi, 2 ga podvoji.</li>
-<li>Po vsaki spremembi preverite, ali se je izpis osvežil. Ob sporočilu <b>za to težo ni navodil</b> na zaslonu ostane prejšnji izpis, ki ga ne uporabite.</li>
+<li>Po vsaki spremembi preverite, ali se je izpis osvežil. Ob sporočilu <b>za to težo ni navodil</b> ali <b>teža ni pravilno vpisana</b> na zaslonu ostane prejšnji izpis, ki ga ne uporabite.</li>
 </ol>'),
 )),
 );
